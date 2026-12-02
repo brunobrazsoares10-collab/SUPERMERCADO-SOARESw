@@ -1,180 +1,149 @@
 // =====================================
 // SUPERMERCADOS SOARES
+// STATUS AUTOMÁTICO DE FUNCIONAMENTO
 // =====================================
 
-// 1. WHATSAPP DAS UNIDADES
-const whatsappCoqueiros = "5531972563093";
-const whatsappDavidRabelo = "553196792065";
+const EMAIL_CURRICULOS = "jbsupermercado.bh@gmail.com";
 
-// 2. CONFIGURAR BOTÕES DO WHATSAPP
-const btnWhatsCoqueiros = document.querySelector(".btn-whats-coqueiros");
-const btnWhatsDavid = document.querySelector(".btn-whats-david");
+function atualizarStatusLoja() {
+    const status = document.getElementById("status-loja");
+    if (!status) return;
 
-if (btnWhatsCoqueiros) {
-    btnWhatsCoqueiros.href =
-        `https://wa.me/${whatsappCoqueiros}?text=${encodeURIComponent("Olá! Gostaria de falar com o Supermercado Soares Coqueiros.")}`;
-}
-
-if (btnWhatsDavid) {
-    btnWhatsDavid.href =
-        `https://wa.me/${whatsappDavidRabelo}?text=${encodeURIComponent("Olá! Gostaria de falar com o Supermercado Soares David Rabelo.")}`;
-}
-
-// 3. MENU DE NAVEGAÇÃO
-const linksMenu = document.querySelectorAll("nav a");
-
-linksMenu.forEach(link => {
-    link.addEventListener("click", function () {
-        linksMenu.forEach(item => item.classList.remove("ativo"));
-        this.classList.add("ativo");
-    });
-});
-
-// 4. ANO AUTOMÁTICO NO RODAPÉ
-const rodape = document.getElementById("texto-copyright");
-
-if (rodape) {
-    const anoAtual = new Date().getFullYear();
-    rodape.textContent = `© ${anoAtual} Supermercado Soares. Todos os direitos reservados.`;
-}
-
-// 5. HORÁRIO DE FUNCIONAMENTO AO VIVO (BH)
-function verificarHorarioFuncionamento() {
-    const statusEl = document.getElementById("status-loja");
-    if (!statusEl) return;
-
+    // Usa o horário local do navegador.
     const agora = new Date();
-    const dia = agora.getDay(); // 0 = Domingo, 1-6 = Segunda a Sábado
-    const hora = agora.getHours();
+    const dia = agora.getDay(); // 0 = domingo
+    const minutos = agora.getHours() * 60 + agora.getMinutes();
 
-    const aberto = dia === 0
-        ? (hora >= 8 && hora < 14)
-        : (hora >= 8 && hora < 20);
+    const horarioAbertura = 8 * 60; // 08:00
+    const horarioFechamento = (dia === 0 ? 14 : 20) * 60; // Domingo 14:00; demais dias 20:00
+
+    const aberto = minutos >= horarioAbertura && minutos < horarioFechamento;
+
+    status.classList.remove("aberto", "fechado");
 
     if (aberto) {
-        statusEl.textContent = `🟢 Abertas Agora (até ${dia === 0 ? "14h" : "20h"})`;
-        statusEl.className = "badge-status aberto";
+        status.textContent = "● Aberto agora";
+        status.classList.add("aberto");
     } else {
-        statusEl.textContent = "🔴 Fechadas no Momento";
-        statusEl.className = "badge-status fechado";
+        status.textContent = "● Fechado no momento";
+        status.classList.add("fechado");
     }
 }
 
-verificarHorarioFuncionamento();
+// Inicializa depois que o HTML estiver pronto.
+function iniciarSiteSoares() {
+    atualizarStatusLoja();
 
-// 6. OFERTAS E FILTROS
-const ofertas = [
-    { nome: "Arroz Branco Tipo 1 (5kg)", categoria: "mercearia", preco: "R$ 24,90", selo: "OFERTA", emoji: "🍚" },
-    { nome: "Feijão Carioca (1kg)", categoria: "mercearia", preco: "R$ 6,99", selo: "ECONOMIA", emoji: "🫘" },
-    { nome: "Alcatra Bovina Resfriada (kg)", categoria: "acougue", preco: "R$ 36,90", selo: "AÇOUGUE", emoji: "🥩" },
-    { nome: "Peito de Frango sem Osso (kg)", categoria: "acougue", preco: "R$ 17,90", selo: "DESTAQUE", emoji: "🍗" },
-    { nome: "Banana Prata Selecionada (kg)", categoria: "hortifruti", preco: "R$ 4,49", selo: "FRESCO", emoji: "🍌" },
-    { nome: "Tomate Italiano (kg)", categoria: "hortifruti", preco: "R$ 5,99", selo: "HORTIFRÚTI", emoji: "🍅" },
-    { nome: "Refrigerante Cola 2L", categoria: "bebidas", preco: "R$ 7,99", selo: "GELADO", emoji: "🥤" },
-    { nome: "Sabão em Pó (1,6kg)", categoria: "bebidas", preco: "R$ 14,90", selo: "LIMPEZA", emoji: "🧼" }
-];
+    // Atualiza novamente a cada minuto.
+    setInterval(atualizarStatusLoja, 60 * 1000);
 
-let listaCompras = [];
+    const copyright = document.getElementById("texto-copyright");
+    if (copyright) {
+        copyright.textContent =
+            `© ${new Date().getFullYear()} Supermercados Soares. Todos os direitos reservados.`;
+    }
 
-function carregarOfertas(filtro = "todos") {
-    const grid = document.getElementById("grid-ofertas");
-    if (!grid) return;
+    const botaoWhats = document.getElementById("whats-fab");
+    const menuWhats = document.getElementById("whats-menu");
 
-    const lista = filtro === "todos"
-        ? ofertas
-        : ofertas.filter(item => item.categoria === filtro);
+    if (botaoWhats && menuWhats) {
+        botaoWhats.addEventListener("click", () => {
+            menuWhats.classList.toggle("aberto");
+        });
+    }
 
-    grid.innerHTML = lista.map(item => `
-        <div class="produto-card">
-            <span class="produto-selo">${item.selo}</span>
-            <div>
-                <div class="produto-emoji">${item.emoji}</div>
-                <span class="produto-cat">${item.categoria}</span>
-                <h3>${item.nome}</h3>
-            </div>
-            <div>
-                <div class="produto-preco">
-                    <span>Oferta especial</span>
-                    <strong>${item.preco}</strong>
-                </div>
-                <button class="btn-add-lista" onclick="adicionarItemLista('${item.nome} - ${item.preco}')">
-                    + Adicionar à Lista
-                </button>
-            </div>
-        </div>
-    `).join("");
-}
+    const linksNavegacao = document.querySelectorAll('nav a[href^="#"]');
+    const secoes = document.querySelectorAll("main section[id]");
 
-document.querySelectorAll(".filtro-btn").forEach(btn => {
-    btn.addEventListener("click", function () {
-        document.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("ativo"));
-        this.classList.add("ativo");
-        carregarOfertas(this.dataset.filtro);
-    });
-});
+    if ("IntersectionObserver" in window) {
+        const observador = new IntersectionObserver((entradas) => {
+            entradas.forEach((entrada) => {
+                if (entrada.isIntersecting) {
+                    linksNavegacao.forEach((link) => {
+                        link.classList.toggle(
+                            "ativo",
+                            link.getAttribute("href") === `#${entrada.target.id}`
+                        );
+                    });
+                }
+            });
+        }, { threshold: 0.35 });
 
-carregarOfertas();
+        secoes.forEach((secao) => observador.observe(secao));
+    }
 
-// 7. LISTA PARA WHATSAPP
-function adicionarItemLista(item) {
-    listaCompras.push(item);
-    atualizarListaUI();
-}
+    // Copia o endereço das unidades.
+    window.copiarEndereco = function(endereco, botao) {
+        if (!navigator.clipboard) {
+            window.prompt("Copie o endereço:", endereco);
+            return;
+        }
 
-function limparLista() {
-    listaCompras = [];
-    atualizarListaUI();
-}
+        navigator.clipboard.writeText(endereco)
+            .then(() => {
+                const textoOriginal = botao ? botao.textContent : "";
+                if (botao) {
+                    botao.textContent = "✓ Endereço copiado!";
+                    setTimeout(() => {
+                        botao.textContent = textoOriginal;
+                    }, 1800);
+                }
+            })
+            .catch(() => window.prompt("Copie o endereço:", endereco));
+    };
 
-function atualizarListaUI() {
-    const box = document.getElementById("box-lista-compras");
-    const contador = document.getElementById("contador-lista");
-    const resumo = document.getElementById("resumo-lista");
+    // Formulário de currículo, caso esteja presente na página.
+    const formularioCurriculo = document.getElementById("form-curriculo");
+    if (formularioCurriculo) {
+        formularioCurriculo.addEventListener("submit", (evento) => {
+            evento.preventDefault();
 
-    if (listaCompras.length === 0) {
-        box.style.display = "none";
-    } else {
-        box.style.display = "flex";
-        contador.textContent = listaCompras.length;
-        resumo.textContent = listaCompras.join("  •  ");
+            if (!formularioCurriculo.checkValidity()) {
+                formularioCurriculo.reportValidity();
+                return;
+            }
+
+            const nomeCampo = document.getElementById("curriculo-nome");
+            const telefoneCampo = document.getElementById("curriculo-telefone");
+            const arquivoCampo = document.getElementById("curriculo-arquivo");
+
+            const nome = nomeCampo ? nomeCampo.value.trim() : "";
+            const telefone = telefoneCampo ? telefoneCampo.value.trim() : "";
+            const arquivo = arquivoCampo && arquivoCampo.files
+                ? arquivoCampo.files[0]
+                : null;
+
+            if (!arquivo) {
+                alert("Selecione seu currículo antes de continuar.");
+                return;
+            }
+
+            if (!/\.(pdf|doc|docx)$/i.test(arquivo.name)) {
+                alert("Anexe o currículo em formato PDF, DOC ou DOCX.");
+                return;
+            }
+
+            const assunto = encodeURIComponent("Envio de currículo - Supermercados Soares");
+            const corpo = encodeURIComponent(
+                `Olá! Gostaria de enviar meu currículo para o Supermercados Soares.\n\n` +
+                `Nome: ${nome}\n` +
+                `Telefone/WhatsApp: ${telefone}\n` +
+                `Arquivo selecionado: ${arquivo.name}\n\n` +
+                `Estou anexando meu currículo a este e-mail.\n\nAtenciosamente,\n${nome}`
+            );
+
+            window.location.href =
+                `mailto:${EMAIL_CURRICULOS}?subject=${assunto}&body=${corpo}`;
+
+            alert(
+                "Seu aplicativo de e-mail será aberto. Não se esqueça de anexar o arquivo do currículo antes de enviar."
+            );
+        });
     }
 }
 
-function enviarListaWhatsApp(unidade) {
-    const numero = unidade === "coqueiros" ? whatsappCoqueiros : whatsappDavidRabelo;
-    const nomeUnidade = unidade === "coqueiros" ? "Coqueiros" : "David Rabelo";
-    const texto = `Olá, Supermercado Soares (${nomeUnidade})! Gostaria de consultar estes itens:\n\n- ${listaCompras.join("\n- ")}`;
-    window.open(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarSiteSoares);
+} else {
+    iniciarSiteSoares();
 }
-
-// 8. FORMULÁRIO DE CONTATO
-const formContato = document.getElementById("form-contato");
-if (formContato) {
-    formContato.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const nome = document.getElementById("contato-nome").value.trim();
-        const unidade = document.getElementById("contato-unidade").value;
-        const msg = document.getElementById("contato-mensagem").value.trim();
-
-        const numero = unidade === "coqueiros" ? whatsappCoqueiros : whatsappDavidRabelo;
-        const nomeUnidade = unidade === "coqueiros" ? "Coqueiros" : "David Rabelo";
-        const texto = `Olá, Supermercado Soares (${nomeUnidade})! Meu nome é ${nome}.\n\n${msg}`;
-
-        window.open(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
-        formContato.reset();
-    });
-}
-
-// 9. BOTÃO FLUTUANTE
-const whatsFab = document.getElementById("whats-fab");
-const whatsMenu = document.getElementById("whats-menu");
-if (whatsFab && whatsMenu) {
-    whatsFab.addEventListener("click", () => {
-        whatsMenu.classList.toggle("aberto");
-    });
-}
-
-// 10. CONSOLE
-console.log("Supermercados Soares carregado com sucesso!");
-console.log("Unidade Coqueiros: " + whatsappCoqueiros);
-console.log("Unidade David Rabelo: " + whatsappDavidRabelo);

@@ -105,14 +105,26 @@
         gap: 20px;
     }
 
+    .logo {
+        display: inline-flex;
+        align-items: center;
+        background: transparent;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
     .logo img {
         width: 175px;
         height: auto;
+        max-height: 90px;
+        object-fit: contain;
         display: block;
-        background-color: var(--branco);
-        padding: 4px 8px;
-        border-radius: 8px;
-        border: 2px solid var(--vermelho);
+        background: transparent;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
     }
 
     nav {
